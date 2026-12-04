@@ -84,6 +84,7 @@ class GpsShareService : Service() {
         }
         // 先にフォアグラウンド化する（5秒以内に呼ばないと OS に止められる）
         if (!goForeground()) {
+            Link.notifyNeedPermission(this)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -127,7 +128,14 @@ class GpsShareService : Service() {
         if (!running || socket != null) return
         val dev = device ?: return
         try {
-            getSystemService(BluetoothManager::class.java)?.adapter?.cancelDiscovery()
+            // 検索中だと接続が遅くなるので止める。Android 12 以降は別の権限（付近のデバイスの検索）が
+            // 要るため、その権限が無ければ何もしない（無くても接続はできる）
+            if (Build.VERSION.SDK_INT < 31 ||
+                checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) {
+                try {
+                    getSystemService(BluetoothManager::class.java)?.adapter?.cancelDiscovery()
+                } catch (_: SecurityException) {}
+            }
             val s = dev.createRfcommSocketToServiceRecord(Link.SERVICE_UUID)
             s.connect()
             socket = s
@@ -147,7 +155,9 @@ class GpsShareService : Service() {
                 main.post { stopSelf() }
                 return
             }
-            Status.set(Status.State.CONNECTING, "$deviceName のレー探を待っています…")
+            Status.set(Status.State.CONNECTING, "$deviceName のレー探を待っています…\n" +
+                    "（つながらない場合：タブレットのレー探で「スマホ連携」→「Bluetooth を準備する」を押してください" +
+                    (e.message?.let { "／詳細：$it" } ?: "") + "）")
             ioHandler.postDelayed(::connect, backoff)
             backoff = (backoff * 2).coerceAtMost(15000L)
         }
@@ -237,10 +247,16 @@ class GpsShareService : Service() {
     private fun goForeground(): Boolean = try {
         val n = buildNotification()
         if (Build.VERSION.SDK_INT >= 29) {
-            var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+            // 種類ごとに必要な権限があるものだけ付ける（無い種類を付けると OS がエラーにする）
+            var type = 0
             if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                 type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
             }
+            if (Build.VERSION.SDK_INT < 31 ||
+                checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
+                type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+            }
+            if (type == 0) type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
             startForeground(NOTIFY_ID, n, type)
         } else {
             startForeground(NOTIFY_ID, n)

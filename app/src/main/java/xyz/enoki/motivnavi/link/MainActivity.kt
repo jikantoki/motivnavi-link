@@ -62,10 +62,17 @@ class MainActivity : Activity() {
         setContentView(buildUi())
     }
 
+    private var askedOnce = false
+
     override fun onResume() {
         super.onResume()
         Status.listen(statusListener)
         refreshAll()
+        // 初めて開いたときなど、必須の権限が足りなければ自動で聞く（1回だけ）
+        if (!askedOnce && Link.missingRequired(this).isNotEmpty()) {
+            askedOnce = true
+            requestNextPermission()
+        }
     }
 
     override fun onPause() {
@@ -127,8 +134,14 @@ class MainActivity : Activity() {
         statusText = text("", 17f)
         root.addView(card("状態", statusText,
             button("今すぐ送信を開始") {
-                if (prefs.targetAddress == null) toast("先に接続先を登録してください")
-                else Link.startSharing(this, "manual")
+                when {
+                    Link.missingRequired(this).isNotEmpty() -> {
+                        toast("先に権限を許可してください")
+                        requestNextPermission()
+                    }
+                    prefs.targetAddress == null -> toast("先に接続先を登録してください")
+                    else -> Link.startSharing(this, "manual")
+                }
             },
             button("停止") { Link.stopSharing(this, "manual") }))
 
@@ -224,6 +237,23 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         refreshPermissions()
+        // 「今後表示しない」などで OS がもう聞いてくれない場合は、アプリの設定画面へ案内する
+        val blocked = permissions.indices.any {
+            grantResults.getOrNull(it) == PackageManager.PERMISSION_DENIED &&
+                    !shouldShowRequestPermissionRationale(permissions[it])
+        }
+        if (blocked && Link.missingRequired(this).isNotEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle("権限を設定画面で許可してください")
+                .setMessage("この画面からは許可を求められなくなっています。\n" +
+                        "アプリ情報の「権限」で、位置情報（常に許可）と付近のデバイスを許可してください。")
+                .setPositiveButton("設定を開く") { _, _ ->
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                }
+                .setNegativeButton("閉じる", null)
+                .show()
+            return
+        }
         if (requestCode == REQ_PERM && missingPermissions().any { it.first == Manifest.permission.ACCESS_BACKGROUND_LOCATION }
             && granted(Manifest.permission.ACCESS_FINE_LOCATION)) {
             requestNextPermission()
@@ -242,7 +272,10 @@ class MainActivity : Activity() {
     // ================================================================== 接続先
     private fun refreshTarget() {
         val addr = prefs.targetAddress
-        targetText.text = if (addr == null) "まだ登録されていません。先にタブレットとペアリングしてから選んでください。"
+        targetText.text = if (addr == null) "まだ登録されていません。\n" +
+                "① タブレットのレー探で「スマホ連携」→「スマホとペアリングする」を押す\n" +
+                "② このスマホの「設定 → Bluetooth」でタブレットとペアリングする\n" +
+                "③ 下の「接続先を選ぶ」でタブレットを選ぶ"
         else "${prefs.targetName ?: "Motivnavi"}（$addr）" +
                 if (isAssociated(addr)) "\nコンパニオン端末として登録済み" else "\n※ コンパニオン登録がまだです（もう一度選んでください）"
     }
@@ -259,9 +292,14 @@ class MainActivity : Activity() {
             toast("Bluetooth をオンにしてください")
             return
         }
-        val devices = bt.bondedDevices.sortedBy { it.name ?: it.address }
+        val devices = try {
+            bt.bondedDevices.sortedBy { it.name ?: it.address }
+        } catch (e: SecurityException) {
+            toast("Bluetooth の権限がありません。「権限を許可する」から許可してください")
+            return
+        }
         if (devices.isEmpty()) {
-            toast("ペアリング済みの端末がありません。先にタブレットとペアリングしてください")
+            toast("ペアリング済みの端末がありません。先にスマホの Bluetooth 設定でタブレットとペアリングしてください")
             return
         }
         val labels = devices.map { "${it.name ?: "（名前なし）"}\n${it.address}" }.toTypedArray()
@@ -275,7 +313,7 @@ class MainActivity : Activity() {
     @SuppressLint("MissingPermission")
     private fun choose(d: BluetoothDevice) {
         prefs.targetAddress = d.address
-        prefs.targetName = d.name
+        prefs.targetName = try { d.name } catch (_: SecurityException) { null }
         refreshTarget()
         associate(d.address)
     }
@@ -307,7 +345,16 @@ class MainActivity : Activity() {
                 runOnUiThread { observePresence(addr); refreshTarget() }
             }
             override fun onFailure(error: CharSequence?) {
-                runOnUiThread { toast("登録できませんでした：$error") }
+                runOnUiThread {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("コンパニオン登録ができませんでした")
+                        .setMessage("理由：${error ?: "不明"}\n\n" +
+                                "タブレットのレー探で「スマホ連携」→「スマホとペアリングする」を押して、" +
+                                "タブレットを見つけられる状態にしてから、もう一度「接続先を選ぶ」を押してください。\n\n" +
+                                "登録できなくても、このアプリを開いている間は手動で送信できます。")
+                        .setPositiveButton("OK", null)
+                        .show()
+                }
             }
         }
         try {
