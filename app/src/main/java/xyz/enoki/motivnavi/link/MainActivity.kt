@@ -14,16 +14,12 @@ import android.content.Intent
 import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
@@ -39,10 +35,6 @@ class MainActivity : Activity() {
         private const val REQ_PERM = 1
         private const val REQ_BG_LOCATION = 2
         private const val REQ_ASSOCIATE = 3
-        private const val BG = "#15191d"
-        private const val CARD = "#1f252b"
-        private const val ACCENT = "#3d9bff"
-        private const val MUTED = "#9aa4ae"
     }
 
     private lateinit var prefs: Link.Prefs
@@ -81,47 +73,6 @@ class MainActivity : Activity() {
     }
 
     // ================================================================== 画面
-    private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
-
-    private fun text(s: CharSequence, size: Float = 16f, color: String = "#eef1f4", bold: Boolean = false) =
-        TextView(this).apply {
-            text = s
-            textSize = size
-            setTextColor(Color.parseColor(color))
-            if (bold) typeface = Typeface.DEFAULT_BOLD
-            setLineSpacing(0f, 1.15f)
-        }
-
-    private fun button(label: String, primary: Boolean = false, onClick: () -> Unit) = Button(this).apply {
-        text = label
-        isAllCaps = false
-        textSize = 16f
-        setTextColor(Color.WHITE)
-        background = GradientDrawable().apply {
-            cornerRadius = dp(12).toFloat()
-            setColor(Color.parseColor(if (primary) ACCENT else "#2b333b"))
-        }
-        setPadding(dp(16), dp(12), dp(16), dp(12))
-        setOnClickListener { onClick() }
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(10) }
-    }
-
-    private fun card(title: String, vararg children: View) = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply {
-            cornerRadius = dp(16).toFloat()
-            setColor(Color.parseColor(CARD))
-        }
-        setPadding(dp(18), dp(16), dp(18), dp(18))
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(14) }
-        addView(text(title, 18f, bold = true))
-        children.forEach { addView(it) }
-    }
-
     private fun buildUi(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -129,7 +80,7 @@ class MainActivity : Activity() {
         }
         root.addView(text("Motivnavi Link", 28f, bold = true))
         root.addView(text("Motivnavi OS の端末と Bluetooth でつながると、自動でこのスマホの位置（GPS）を送ります。" +
-                "レー探（Linux Radar）のオービス警報に使われます。", 15f, MUTED))
+                "送った位置は、Motivnavi OS の対応アプリで使われます。", 15f, MUTED))
 
         statusText = text("", 17f)
         root.addView(card("状態", statusText,
@@ -165,11 +116,16 @@ class MainActivity : Activity() {
             text("切断されると自動で止まります。位置は Bluetooth でつながった端末にだけ送り、" +
                     "インターネットには送信しません。", 14f, MUTED)))
 
+        root.addView(card("対応アプリ",
+            text("このスマホの位置を使える Motivnavi OS のアプリと、それぞれの準備のしかたを確認できます。", 15f, MUTED),
+            button("対応アプリ一覧を見る") { startActivity(Intent(this, SupportedAppsActivity::class.java)) }))
+
         root.addView(text("\n製作：エノキ電気 ENOKI ELECTRONICS（https://enoki.xyz）", 13f, MUTED))
 
         return ScrollView(this).apply {
             setBackgroundColor(Color.parseColor(BG))
             addView(root)
+            fitSystemBars(root)
         }
     }
 
@@ -273,7 +229,7 @@ class MainActivity : Activity() {
     private fun refreshTarget() {
         val addr = prefs.targetAddress
         targetText.text = if (addr == null) "まだ登録されていません。\n" +
-                "① タブレットのレー探で「スマホ連携」→「スマホとペアリングする」を押す\n" +
+                "① タブレットの対応アプリで、スマホとペアリングできる状態にする（手順は下の「対応アプリ」で確認できます）\n" +
                 "② このスマホの「設定 → Bluetooth」でタブレットとペアリングする\n" +
                 "③ 下の「接続先を選ぶ」でタブレットを選ぶ"
         else "${prefs.targetName ?: "Motivnavi"}（$addr）" +
@@ -349,8 +305,8 @@ class MainActivity : Activity() {
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle("コンパニオン登録ができませんでした")
                         .setMessage("理由：${error ?: "不明"}\n\n" +
-                                "タブレットのレー探で「スマホ連携」→「スマホとペアリングする」を押して、" +
-                                "タブレットを見つけられる状態にしてから、もう一度「接続先を選ぶ」を押してください。\n\n" +
+                                "タブレットの対応アプリで、タブレットを見つけられる状態にしてから、" +
+                                "もう一度「接続先を選ぶ」を押してください（手順は「対応アプリ一覧」で確認できます）。\n\n" +
                                 "登録できなくても、このアプリを開いている間は手動で送信できます。")
                         .setPositiveButton("OK", null)
                         .show()

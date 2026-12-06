@@ -48,6 +48,12 @@
             </intent-filter>
         </activity>
 
+        <!-- 対応アプリ一覧 -->
+        <activity
+            android:name=".SupportedAppsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
         <service
             android:name=".GpsShareService"
             android:exported="false"

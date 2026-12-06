@@ -14,7 +14,7 @@ import android.os.Looper
 import android.util.Log
 import java.util.UUID
 
-/** Linux 側の Linux Radar（レー探）と共通の約束ごと */
+/** Linux 側の対応アプリ（Linux Radar など）と共通の約束ごと */
 object Link {
     /** Linux 側の gps.py の LINK_UUID と同じにすること */
     val SERVICE_UUID: UUID = UUID.fromString("5a1d7e2c-8b3f-4c6a-9e0d-6d6f74697667")

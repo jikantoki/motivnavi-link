@@ -1,7 +1,7 @@
 # Motivnavi Link
 
 Motivnavi OS の端末と Bluetooth でつながると、**自動で** スマホの位置（GPS）を送る Android アプリです。
-レー探（Linux Radar）の位置情報として使われます。
+送った位置は、Motivnavi OS の対応アプリ（アプリ内の「対応アプリ一覧」を参照）で使われます。
 
 製作: **エノキ電気 ENOKI ELECTRONICS** — https://enoki.xyz
 
@@ -14,7 +14,15 @@ Motivnavi OS の端末と Bluetooth でつながると、**自動で** スマホ
 3. 「接続先を選ぶ」でタブレットを選び、表示される確認画面で許可（コンパニオン端末として登録）
 4. 以後は、タブレットと Bluetooth がつながるたびに自動で送信が始まり、切れると止まります
    - 送信中は通知が出ます（通知の「停止」で止められます）
-   - タブレット側のレー探（Linux Radar）が 5 分つながらなければ自動で止まります
+   - タブレット側の対応アプリに 5 分つながらなければ自動で止まります
+
+## 対応アプリ
+
+| アプリ | ID | 使いみち |
+|---|---|---|
+| レー探（Linux Radar） | `xyz.enoki.motivnavi.radar` | オービス・取締りポイントの警報 |
+
+アプリ内の一覧は `SupportedAppsActivity.kt` の `apps` に追加すると増やせます。
 
 ## 仕組み
 

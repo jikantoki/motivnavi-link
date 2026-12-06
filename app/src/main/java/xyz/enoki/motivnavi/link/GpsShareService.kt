@@ -38,7 +38,7 @@ class GpsShareService : Service() {
         const val EXTRA_ADDRESS = "address"
         private const val CHANNEL = "share"
         private const val NOTIFY_ID = 1
-        /** これだけつながらなければ諦める（レー探が動いていない等） */
+        /** これだけつながらなければ諦める（タブレット側の対応アプリが動いていない等） */
         private const val GIVE_UP_MS = 5 * 60 * 1000L
     }
 
@@ -151,12 +151,12 @@ class GpsShareService : Service() {
             Log.i(Link.TAG, "connect failed: ${e.message}")
             closeSocket()
             if (SystemClock.elapsedRealtime() - failSince > GIVE_UP_MS) {
-                Status.set(Status.State.ERROR, "$deviceName のレー探に接続できませんでした")
+                Status.set(Status.State.ERROR, "$deviceName に接続できませんでした")
                 main.post { stopSelf() }
                 return
             }
-            Status.set(Status.State.CONNECTING, "$deviceName のレー探を待っています…\n" +
-                    "（つながらない場合：タブレットのレー探で「スマホ連携」→「Bluetooth を準備する」を押してください" +
+            Status.set(Status.State.CONNECTING, "$deviceName を待っています…\n" +
+                    "（つながらない場合：タブレットの対応アプリで受信の準備ができているか確認してください。手順は「対応アプリ一覧」にあります" +
                     (e.message?.let { "／詳細：$it" } ?: "") + "）")
             ioHandler.postDelayed(::connect, backoff)
             backoff = (backoff * 2).coerceAtMost(15000L)
