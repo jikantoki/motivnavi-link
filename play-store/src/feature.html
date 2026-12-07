@@ -1,0 +1,51 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box} html,body{margin:0}
+body{width:1024px;height:500px;overflow:hidden;font-family:"Noto Sans CJK JP",sans-serif;color:#fff;
+ background:radial-gradient(520px 380px at 78% 30%, rgba(61,155,255,.28), transparent 70%),linear-gradient(135deg,#0f1a28,#15191d 55%,#0c0f13)}
+.left{position:absolute;left:64px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center}
+.brand{display:flex;align-items:center;gap:18px}
+.brand img{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.brand b{font-family:"Roboto","Noto Sans CJK JP";font-size:44px;font-weight:800;letter-spacing:.005em}
+h1{margin:34px 0 0;font-size:38px;line-height:1.35;font-weight:900}
+h1 em{font-style:normal;color:#6fb8ff}
+p{margin:16px 0 0;font-size:19px;color:#b9c7d6;line-height:1.6}
+.art{position:absolute;right:40px;top:50px;width:460px;height:400px}
+</style></head><body>
+<div class="left">
+ <div class="brand"><img src="../icon-512.png"><b>Motivnavi Link</b></div>
+ <h1>スマホのGPSを、<br><em>カーナビタブレット</em>へ。</h1>
+ <p>Bluetoothでつながるだけで、位置を自動で転送。<br>Motivnavi OSのオービス警報「レー探」に対応。</p>
+</div>
+<svg class="art" viewBox="0 0 460 400">
+ <defs><linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d3556"/><stop offset="1" stop-color="#0f1b2c"/></linearGradient></defs>
+ <!-- タブレット -->
+ <rect x="120" y="70" width="330" height="220" rx="18" fill="#0a0d11" stroke="#3b4652" stroke-width="3"/>
+ <rect x="134" y="84" width="302" height="192" rx="8" fill="url(#scr)"/>
+ <g stroke="#2d4a6e" stroke-width="10" stroke-linecap="round" fill="none">
+  <path d="M150 250 C210 210 250 230 300 180 S390 120 425 110"/>
+  <path d="M190 100 L240 270" stroke-width="6"/><path d="M330 95 L380 270" stroke-width="6"/>
+ </g>
+ <path d="M150 250 C210 210 250 230 300 180" stroke="#3d9bff" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <circle cx="300" cy="180" r="13" fill="#3d9bff" stroke="#fff" stroke-width="4"/>
+ <circle cx="300" cy="180" r="28" fill="none" stroke="#3d9bff" stroke-opacity=".45" stroke-width="3"/>
+ <!-- 警報バナー -->
+ <rect x="150" y="96" width="170" height="40" rx="8" fill="#ffb020"/>
+ <text x="165" y="123" font-size="18" font-weight="900" fill="#1a1200" font-family="Noto Sans CJK JP">オービス 500m先</text>
+ <!-- スマホ -->
+ <rect x="14" y="170" width="118" height="214" rx="20" fill="#0a0d11" stroke="#3b4652" stroke-width="3"/>
+ <rect x="24" y="184" width="98" height="186" rx="10" fill="#15191d"/>
+ <g transform="translate(40 200) scale(.92)">
+  <g fill="none" stroke="#3d9bff" stroke-width="3.99" stroke-linecap="round" transform="translate(-18 -18)">
+   <path d="M48.97,46.07 A8.55,8.55 0 0 1 59.03,46.07"/><path d="M45.07,40.69 A15.20,15.20 0 0 1 62.93,40.69"/><path d="M41.16,35.31 A21.85,21.85 0 0 1 66.84,35.31"/></g>
+  <path transform="translate(-18 -18)" d="M34.72,39.28 L54.00,54.48 L73.28,39.28 L73.28,74.15 L66.06,76.72 L66.06,55.15 L54.00,64.65 L41.94,55.15 L41.94,76.72 L34.72,74.15Z" fill="#fff"/>
+ </g>
+ <rect x="34" y="280" width="78" height="10" rx="5" fill="#4cd38a" opacity=".9"/>
+ <rect x="34" y="300" width="64" height="8" rx="4" fill="#3a434c"/>
+ <rect x="34" y="316" width="72" height="8" rx="4" fill="#3a434c"/>
+ <rect x="34" y="338" width="78" height="20" rx="6" fill="#3d9bff"/>
+ <!-- 電波 -->
+ <g fill="none" stroke="#6fb8ff" stroke-width="5" stroke-linecap="round" transform="translate(110 205) rotate(-40)">
+  <path d="M0 -14 A14 14 0 0 1 0 14" opacity=".95"/><path d="M10 -28 A30 30 0 0 1 10 28" opacity=".7"/><path d="M20 -42 A46 46 0 0 1 20 42" opacity=".45"/>
+ </g>
+</svg>
+</body></html>
