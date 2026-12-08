@@ -42,4 +42,4 @@ Motivnavi OS の端末と Bluetooth でつながると、**自動で** スマホ
 ./gradlew assembleRelease      # 公開用（署名設定を app/build.gradle.kts に追加してから）
 ```
 
-必要なもの：JDK 17 以上、Android SDK（compileSdk 35）。対応は Android 8.0（API 26）以上。
+必要なもの：JDK 17 以上、Android SDK（compileSdk 36）。対応は Android 8.0（API 26）以上。
