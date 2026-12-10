@@ -106,19 +106,32 @@ Google Play では、アプリが端末の外へデータを送ることを「�
 
 ### バックグラウンドでの位置情報（ACCESS_BACKGROUND_LOCATION）
 
-「アプリのコンテンツ → 位置情報の権限」で申告します。審査用の動画（YouTube の限定公開リンクなど、30秒程度）が必要です。動画では次を映してください。
+「アプリのコンテンツ → 位置情報の利用許可」で申告します。1.0.1 では「バックグラウンドでの位置情報へのアクセスを必要とする機能を特定できない（機能説明が不明確）」として不承認になったため、1.0.2 で次の2点を直しました。
 
-1. アプリ内の説明（「位置情報を『常に許可』にしてください」のダイアログ）と、OS の権限画面で「常に許可」を選ぶところ
-2. スマホの画面を消した（アプリを閉じた）状態で、タブレットとBluetoothがつながると通知が出て送信が始まるところ
-3. タブレットのレー探で、スマホの位置が使われているところ
+- 位置情報の権限を求める前に、使いみち（アプリを閉じているときも位置情報を収集すること・何に使うか）を説明して［同意する］［同意しない］を選んでもらう画面（目立つ開示）を追加
+- 「3. 自動で送る」と「1. 権限」の説明に、アプリを閉じているときも位置を送ることを明記
 
-申告文の例（英語での入力が通りやすいです）：
+**アプリの目的**（500文字以内）
 
 ```
-Motivnavi Link sends the phone's GPS location to the user's own in-car tablet running Motivnavi OS over Bluetooth, so that the tablet (which has no GPS) can show speed camera alerts in the "Linux Radar" app.
-Sharing starts automatically when the phone connects to the registered tablet via Bluetooth, usually while the phone is in a pocket or bag with the app closed. Background location is required to start sending the location without the user opening the app every time they get in the car.
-The location is sent only to the tablet selected by the user over a Bluetooth connection. It is never sent to the internet or to the developer, and it is not stored. Sharing stops automatically when the Bluetooth connection is lost, and an ongoing notification is shown while sharing.
+Motivnavi Link は、GPS を搭載していない車載タブレット（カーナビ用 OS「Motivnavi OS」を入れた、ユーザー自身の端末）に、Bluetooth でスマホの現在地を送るアプリです。タブレット側のオービス警報アプリ「レー探」がこの位置を使い、オービスや取締りポイントに近づくと、運転者に音と画面で知らせます。位置情報はユーザーが選んだタブレットにだけ Bluetooth で送り、インターネットや開発者には一切送信せず、保存もしません。
 ```
+
+**位置情報へのアクセス**（機能を1つだけ。500文字以内）
+
+```
+機能：車載タブレットへの現在地の自動共有。スマホが、ユーザーが登録した車載タブレットと Bluetooth でつながったとき（車に乗ったとき）に、アプリを開かなくても自動で現在地をタブレットへ送ります。運転中のスマホはポケットやかばんの中で画面が消えているため、毎回アプリを開かなくても走り出した直後から警報が働くよう、バックグラウンドでの位置情報へのアクセスが必要です。送信中は常に通知を表示し、通知から止められます。Bluetooth が切れると自動で止まります。この機能は、権限を求める前にアプリ内の説明画面でユーザーに伝え、同意を得ています。
+```
+
+**審査用の動画**（YouTube の限定公開、30秒〜1分。スマホとタブレットを同じ画面に映す）
+
+1. Motivnavi Link を開き、「位置情報の利用について」の説明画面で［同意する］を押す
+2. Android の権限画面で「常に許可」を選ぶ
+3. 「接続先を選ぶ」でタブレットを選ぶ
+4. ホームボタンでアプリを閉じ、画面も消す
+5. タブレットと Bluetooth でつながると、アプリを開いていないのに通知が出て送信が始まる
+6. タブレットのレー探に、スマホの位置や速度が表示される
+7. Bluetooth を切ると、送信が止まる
 
 ### フォアグラウンド サービス（location / connectedDevice）
 

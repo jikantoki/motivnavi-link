@@ -32,6 +32,10 @@ object Link {
         var autoShare: Boolean
             get() = sp.getBoolean("auto_share", true)
             set(v) = sp.edit().putBoolean("auto_share", v).apply()
+        /** 位置情報の使いみち（アプリを閉じているときも使うこと）の説明に同意したか */
+        var locationDisclosureAccepted: Boolean
+            get() = sp.getBoolean("location_disclosure_v1", false)
+            set(v) = sp.edit().putBoolean("location_disclosure_v1", v).apply()
     }
 
     fun isTarget(context: Context, address: String?): Boolean {

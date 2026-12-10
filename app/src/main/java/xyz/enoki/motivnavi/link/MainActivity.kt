@@ -32,6 +32,15 @@ import java.util.concurrent.Executor
 /** 設定画面：権限・接続先（Motivnavi 端末）の登録・自動共有のオン／オフ */
 class MainActivity : Activity() {
     companion object {
+        /** 位置情報の使いみちの説明。Google Play の「目立つ開示」として、権限を求める前に表示する */
+        const val LOCATION_DISCLOSURE =
+            "Motivnavi Link は、アプリを閉じているときや使っていないときも、位置情報を収集します。\n\n" +
+            "使いみち：このスマホが、登録した車載タブレット（Motivnavi OS）と Bluetooth でつながったときに、" +
+            "アプリを開かなくても自動で現在地をタブレットに送り、タブレットのオービス警報アプリ「レー探」で使えるようにするためです。\n\n" +
+            "・位置情報は、選んだタブレットにだけ Bluetooth で送ります\n" +
+            "・インターネットや開発者には送信せず、保存もしません\n" +
+            "・送信中は通知を表示し、Bluetooth が切れると止まります\n\n" +
+            "同意すると、このあと位置情報の権限を求めます。"
         private const val REQ_PERM = 1
         private const val REQ_BG_LOCATION = 2
         private const val REQ_ASSOCIATE = 3
@@ -113,8 +122,9 @@ class MainActivity : Activity() {
             setOnCheckedChangeListener { _, on -> prefs.autoShare = on }
         }
         root.addView(card("3. 自動で送る", autoSwitch,
-            text("切断されると自動で止まります。位置は Bluetooth でつながった端末にだけ送り、" +
-                    "インターネットには送信しません。", 14f, MUTED)))
+            text("オンにすると、アプリを閉じているときも、登録した端末と Bluetooth でつながったら自動で現在地を送ります" +
+                    "（送信中は通知を表示します）。切断されると自動で止まります。位置は Bluetooth でつながった端末にだけ送り、" +
+                    "インターネットには送信せず、保存もしません。", 14f, MUTED)))
 
         root.addView(card("対応アプリ",
             text("このスマホの位置を使える Motivnavi OS のアプリと、それぞれの準備のしかたを確認できます。", 15f, MUTED),
@@ -165,7 +175,8 @@ class MainActivity : Activity() {
     private fun refreshPermissions() {
         val missing = missingPermissions()
         permText.text = if (missing.isEmpty()) "必要な権限はすべて許可されています。"
-        else "まだ許可されていない権限：\n・" + missing.joinToString("\n・") { it.second }
+        else "まだ許可されていない権限：\n・" + missing.joinToString("\n・") { it.second } +
+                "\n\n位置情報は、アプリを閉じているときも、Bluetooth でつながった車載タブレットに現在地を送るために使います。"
         permButton.visibility = if (missing.isEmpty()) View.GONE else View.VISIBLE
         batteryButton.visibility = if (batteryExempt()) View.GONE else View.VISIBLE
     }
@@ -173,6 +184,14 @@ class MainActivity : Activity() {
     private fun requestNextPermission() {
         val missing = missingPermissions()
         if (missing.isEmpty()) return
+        // 位置情報の権限を求める前に、何のために（アプリを閉じているときも）使うのかを説明して同意をもらう
+        val needsLocation = missing.any {
+            it.first == Manifest.permission.ACCESS_FINE_LOCATION || it.first == Manifest.permission.ACCESS_BACKGROUND_LOCATION
+        }
+        if (needsLocation && !prefs.locationDisclosureAccepted) {
+            showLocationDisclosure()
+            return
+        }
         val first = missing.filter { it.first != Manifest.permission.ACCESS_BACKGROUND_LOCATION }
         if (first.isNotEmpty()) {
             requestPermissions(first.map { it.first }.toTypedArray(), REQ_PERM)
@@ -181,12 +200,29 @@ class MainActivity : Activity() {
         // 「常に許可」は Android の決まりで、最初の許可とは別に、設定画面で選んでもらう
         AlertDialog.Builder(this)
             .setTitle("位置情報を「常に許可」にしてください")
-            .setMessage("アプリを開いていないときも Motivnavi 端末に位置を送るために必要です。\n" +
+            .setMessage("アプリを閉じているときも、Bluetooth でつながった車載タブレットに現在地を送るために必要です。\n" +
                     "次の画面で「常に許可」を選んでください。")
             .setPositiveButton("設定を開く") { _, _ ->
                 requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), REQ_BG_LOCATION)
             }
             .setNegativeButton("あとで", null)
+            .show()
+    }
+
+    /** 位置情報の使いみちの説明（目立つ開示）。同意したときだけ、位置情報の権限を求める */
+    private fun showLocationDisclosure() {
+        AlertDialog.Builder(this)
+            .setTitle("位置情報の利用について")
+            .setMessage(LOCATION_DISCLOSURE)
+            .setCancelable(false)
+            .setPositiveButton("同意する") { _, _ ->
+                prefs.locationDisclosureAccepted = true
+                requestNextPermission()
+            }
+            .setNegativeButton("同意しない") { _, _ ->
+                toast("位置情報を使わないと、タブレットに現在地を送れません")
+                refreshPermissions()
+            }
             .show()
     }
 
